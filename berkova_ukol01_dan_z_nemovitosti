@@ -1,0 +1,87 @@
+import math
+from abc import ABC, abstractmethod
+from enum import Enum
+
+class Locality:
+        def __init__(self, name, locality_coefficient):
+            self.name = name 
+            self.locality_coefficient = locality_coefficient
+
+class Property(ABC):
+        @abstractmethod
+        def __init__(self, locality):
+            self.locality = locality 
+
+class EstateType(Enum):
+      land = 1
+      bulding_site = 2
+      forest = 3
+      garden = 4
+
+ 
+class Estate(Property):
+      def __init__(self, locality, estate_type, area):
+            super().__init__(locality)
+            self.estate_type = EstateType(estate_type).name
+            self.area = area
+      def calculate_tax(self):
+            if self.estate_type == "land":
+                  return math.ceil(self.area * 0.85 * self.locality.locality_coefficient)
+            elif self.estate_type == "building_site":
+                  return math.ceil(self.area * 9 * self.locality.locality_coefficient)
+            elif self.estate_type == "forest":
+                  return math.ceil(self.area * 0.35 * self.locality.locality_coefficient)
+            elif self.estate_type == "garden":
+                  return math.ceil(self.area * 2 * self.locality.locality_coefficient)
+            else:
+                  return "Typ pozemku spatne uveden."
+      def __str__ (self): 
+            return f"Pozemek typu {self.estate_type} v lokalite {self.locality.name} (koeficient {self.locality.locality_coefficient}),o rozloze {self.area} m2, dan {self.calculate_tax()} Kc."
+            
+class Residence(Property):
+            def __init__(self, locality, area, commercial = False):
+                super().__init__(locality)
+                self.area = area
+                self.commercial = commercial
+            def calculate_tax(self):
+                if self.commercial == True:
+                      return self.area * self.locality.locality_coefficient * 15 * 2
+                else:
+                    return self.area * self.locality.locality_coefficient * 15
+            def __str__ (self):
+                    return f"Nemovitost v lokalite {self.locality.name} (koeficient {self.locality.locality_coefficient}),o rozloze {self.area} m2, dan {self.calculate_tax()} Kc."
+
+class TaxReport:
+      def __init__(self, name):
+            self.name = name
+            self.property_list = []
+      def add_property(self, property):
+            self.property_list.append(property)
+      def calculate_tax(self):
+            tax = 0
+            for property in self.property_list:
+                  tax += property.calculate_tax()
+            return tax
+
+      
+
+
+
+manetin = Locality("Manětín", 0.8)
+brno = Locality("Brno", 3)
+# zemedelsky_pozemek = Estate (manetin, "land" , 900)
+zemedelsky_pozemek = Estate (manetin, 1 , 900)
+dum = Residence (manetin,120)
+kancelar = Residence (brno,90, commercial= True )
+
+pepa = TaxReport("Josef Novak")
+pepa.add_property(dum)
+pepa.add_property(kancelar)
+
+print(zemedelsky_pozemek.calculate_tax())
+print(dum.calculate_tax())
+print(kancelar.calculate_tax())
+print(zemedelsky_pozemek)
+print(dum)
+print(kancelar)
+print(pepa.calculate_tax())
